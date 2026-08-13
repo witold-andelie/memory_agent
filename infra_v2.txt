@@ -1,0 +1,187 @@
+digraph Recall_OPM_SD_V2 {
+  rankdir=LR;
+  graph [fontname="Space Grotesk", fontsize=14, bgcolor=transparent, margin=0, compound=true];
+  node [fontname="Space Grotesk", shape=box, style="rounded,filled", fillcolor="#1e293b", fontcolor="#e2e8f0", color="#334155"];
+  edge [fontname="DM Sans", color="#64748b", fontcolor="#94a3b8", fontsize=11];
+
+  /* ===== SD0: 顶层系统对象 ===== */
+  subgraph cluster_System {
+    label="SD0 — 系统对象 (Object)\n〔橙框 = AWS 服务 | 紫框 = CockroachDB 工具链 | 〔P2〕= 第二阶段合规项〕";
+    style=filled;
+    color="#0f172a";
+    fillcolor="#0f172a";
+    fontcolor="#22c55e";
+
+    User [label="User\n(人类用户)", shape=box];
+    RecallApp [label="Recall Agent App\n(持久记忆智能体应用)", shape=box, fillcolor="#14532d", color="#22c55e"];
+    ChatUI [label="Chat UI\n(聊天界面 /)", shape=box];
+    MemoryPanel [label="Memory Panel\n(记忆面板: 实时命中+新写入)", shape=box];
+    MemoryBrowser [label="Memory Browser\n(记忆浏览页 /memory)", shape=box];
+    AuthSession [label="Auth Session\n(认证会话, 匿名试用)", shape=box];
+    Thread [label="Thread\n(对话线程)", shape=box];
+    Message [label="Message\n(消息)", shape=box];
+    Memory [label="Memory\n(记忆条目)\n—\nkind: preference | fact | task_state\nstatus · version · source_message_id\nhit_count · last_used_at\nmemory_links: supersedes/duplicates", shape=box];
+    UsageEvents [label="Usage Events\n(memory_usage_events 追加式事件流\n检索事实表: rank/分数/延迟/结果)", shape=box];
+    AnalyticsViews [label="Analytics Views\n(命中率·去重率·延迟分位数\nTop记忆·演化链 — 只读 SQL)", shape=box];
+    PromptContext [label="Prompt Context\n(拼装后的提示词上下文)", shape=box];
+    Embedding [label="Embedding\n(向量嵌入 1024-d)", shape=box];
+
+    /* --- 模型提供方: P1 = Lovable AI, P2 = Amazon Bedrock --- */
+    ChatModel [label="Chat Model\n〔P2: Amazon Bedrock〕\n〔P1: Lovable AI Gateway〕", shape=box, fillcolor="#431407", color="#f97316", fontcolor="#fdba74"];
+    EmbedModel [label="Embedding Model\n〔P2: Bedrock Titan 1024-d〕\n〔P1: Lovable AI embeddings〕", shape=box, fillcolor="#431407", color="#f97316", fontcolor="#fdba74"];
+
+    /* --- 数据层 --- */
+    Database [label="CockroachDB Serverless\n(分布式 Postgres)\n〔P1: Lovable Cloud PG 兼容〕", shape=box];
+    VectorIndex [label="Vector Index\n(CockroachDB 分布式向量索引)\n〔P2 合规工具①〕", shape=box, fillcolor="#2e1065", color="#a855f7", fontcolor="#e9d5ff"];
+    AuditLog [label="Audit Log\n(访问审计日志)", shape=box, fillcolor="#2e1065", color="#a855f7", fontcolor="#e9d5ff"];
+
+    /* --- CockroachDB 代理工具链 --- */
+    MCPServer [label="Managed MCP Server\n(cockroachlabs.cloud/mcp)\n只读 · 审计\n〔P2 合规工具②〕", shape=box, fillcolor="#2e1065", color="#a855f7", fontcolor="#e9d5ff"];
+    CCloudCLI [label="ccloud CLI\n(云控制平面, JSON 输出)\n〔P2 合规工具③·演示〕", shape=box, fillcolor="#2e1065", color="#a855f7", fontcolor="#e9d5ff"];
+    SkillsRepo [label="Agent Skills Repo\n(cockroachlabs/cockroachdb-skills)\n〔P2 合规工具④·开发期〕", shape=box, fillcolor="#2e1065", color="#a855f7", fontcolor="#e9d5ff"];
+    DevAgent [label="Dev Agent\n(Claude Code / Cursor)", shape=box];
+
+    /* --- AWS 部署 --- */
+    Lambda [label="AWS Lambda\n(无服务器代理执行)\n〔P2〕", shape=box, fillcolor="#431407", color="#f97316", fontcolor="#fdba74"];
+    S3 [label="Amazon S3\n(工件/文档存储)\n〔P2〕", shape=box, fillcolor="#431407", color="#f97316", fontcolor="#fdba74"];
+  }
+
+  /* ===== SD1: 记忆生命周期 v2 (展开子图) ===== */
+  subgraph cluster_SD1 {
+    label="SD1 — 记忆生命周期 v2 (写路径 + 读路径闭环)";
+    style=filled;
+    color="#0f172a";
+    fillcolor="#0f172a";
+    fontcolor="#22c55e";
+
+    P1 [label="P1 发送消息", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P2 [label="P2 生成查询嵌入", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P3 [label="P3 语义检索\n单条 SQL 混合检索 recall()\n向量 ANN + trigram → RRF 融合\n(pg_trgm·无外部组件)", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P4 [label="P4 拼装提示词", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P5 [label="P5 生成回复\n(流式)", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P6 [label="P6 提取记忆\n(偏好/事实/任务状态)", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P7 [label="P7 去重与合并\nADD / UPDATE / SKIP\n写 memory_links + 翻状态(单事务)〔增强〕", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a", style="filled,dashed", color="#a855f7"];
+    P8 [label="P8 嵌入与存储\n(记忆+向量 单事务)", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+
+    /* --- 读路径: 消息 → 查询向量 → 检索 → 上下文 → 回复 --- */
+    User -> P1 [label="agent"];
+    ChatUI -> P1 [label="instrument"];
+    Thread -> P1 [label="instrument"];
+    P1 -> Message [label="result"];
+
+    Message -> P2 [label="consumption"];
+    EmbedModel -> P2 [label="instrument"];
+    P2 -> Embedding [label="result"];
+
+    Embedding -> P3 [label="instrument\n(查询向量)"];
+    Memory -> P3 [label="consumption"];
+    VectorIndex -> P3 [label="instrument\n(分布式索引加速)"];
+    P3 -> Memory [label="effect\n命中统计 hit_count++/last_used_at", style=dashed];
+    P3 -> UsageEvents [label="result\n追加检索事件(rank/分数/延迟)", style=dashed];
+    P3 -> MemoryPanel [label="result\n实时展示命中+分数", style=dashed];
+
+    Memory -> P4 [label="instrument\n(命中记忆)"];
+    Message -> P4 [label="consumption\n(近期消息)"];
+    P4 -> PromptContext [label="result"];
+
+    PromptContext -> P5 [label="consumption"];
+    ChatModel -> P5 [label="instrument"];
+    P5 -> Message [label="result\n(流式追加)"];
+
+    /* --- 写路径: 问答 → 抽取 → 去重 → 嵌入 → 落库 --- */
+    Message -> P6 [label="consumption\n(本轮问答对)"];
+    ChatModel -> P6 [label="instrument"];
+    P6 -> Memory [label="result\n(候选记忆)", style=dashed];
+
+    Memory -> P7 [label="consumption\n(候选 vs 已有)"];
+    P7 -> Memory [label="effect\n去重/更新/跳过", style=dashed, color="#a855f7"];
+
+    Memory -> P8 [label="consumption"];
+    EmbedModel -> P8 [label="instrument"];
+    P8 -> Embedding [label="result", style=dashed];
+    P8 -> Database [label="result\n(单事务写入)"];
+    P8 -> MemoryPanel [label="result\n展示新写入条目", style=dashed];
+  }
+
+  /* ===== SD2: 对话控制回路 (展开子图) ===== */
+  subgraph cluster_SD2 {
+    label="SD2 — 对话控制回路";
+    style=filled;
+    color="#0f172a";
+    fillcolor="#0f172a";
+    fontcolor="#22c55e";
+
+    P9  [label="P9 用户认证\n(首次匿名登录)", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P10 [label="P10 创建线程", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P11 [label="P11 管理线程", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+    P12 [label="P12 记忆管理\n(浏览/搜索/增删改)", shape=ellipse, fillcolor="#22c55e", fontcolor="#0f172a"];
+
+    User -> P9 [label="agent"];
+    RecallApp -> P9 [label="instrument"];
+    P9 -> AuthSession [label="result"];
+
+    User -> P10 [label="agent"];
+    AuthSession -> P10 [label="instrument"];
+    P10 -> Thread [label="result"];
+
+    User -> P11 [label="agent"];
+    Thread -> P11 [label="consumption"];
+    P11 -> Thread [label="effect"];
+
+    User -> P12 [label="agent"];
+    MemoryBrowser -> P12 [label="instrument"];
+    Memory -> P12 [label="consumption"];
+    P12 -> Database [label="effect\n(删除立即影响后续回答)"];
+  }
+
+  /* ===== SD3: 部署与合规视图 (新增展开子图) ===== */
+  subgraph cluster_SD3 {
+    label="SD3 — 部署与合规 (黑客松提交要求映射)";
+    style=filled;
+    color="#0f172a";
+    fillcolor="#0f172a";
+    fontcolor="#f97316";
+
+    P13 [label="P13 部署\n〔P2〕", shape=ellipse, fillcolor="#f97316", fontcolor="#431407"];
+    P14 [label="P14 集群运维\n(备份/网络/审计)\n〔P2〕", shape=ellipse, fillcolor="#f97316", fontcolor="#431407"];
+    P15 [label="P15 代理数据访问\n(只读 + 审计)\n〔P2〕", shape=ellipse, fillcolor="#f97316", fontcolor="#431407"];
+    P16 [label="P16 记忆分析\n(窗口函数·递归CTE·分位数)\n〔SQL 能力展示〕", shape=ellipse, fillcolor="#f97316", fontcolor="#431407"];
+
+    RecallApp -> P13 [label="consumption"];
+    Lambda -> P13 [label="instrument\n(服务端函数运行载体)"];
+    S3 -> P13 [label="instrument\n(前端资源/工件)"];
+
+    User -> P14 [label="agent"];
+    CCloudCLI -> P14 [label="instrument\n(名词-动词·JSON·RBAC)"];
+    Database -> P14 [label="consumption"];
+    P14 -> AuditLog [label="result"];
+
+    DevAgent -> P15 [label="agent"];
+    SkillsRepo -> P15 [label="instrument\n(CRDB 专业知识技能)"];
+    MCPServer -> P15 [label="instrument"];
+    Database -> P15 [label="consumption\n(只读 SQL)"];
+    P15 -> AuditLog [label="result\n(完整审计记录)"];
+
+    User -> P16 [label="agent"];
+    MCPServer -> P16 [label="instrument\n(只读通道)"];
+    UsageEvents -> P16 [label="consumption\n(事实表)"];
+    Memory -> P16 [label="consumption\n(维度表)"];
+    P16 -> AnalyticsViews [label="result\n命中率/去重率/p95延迟\nTop记忆/演化链"];
+    P16 -> AuditLog [label="result", style=dashed];
+  }
+
+  /* ===== 跨层连接 ===== */
+  User -> RecallApp [label="agent"];
+  RecallApp -> Database [label="instrument\n(pg 驱动 / DATABASE_URL)"];
+  RecallApp -> ChatModel [label="instrument"];
+  RecallApp -> EmbedModel [label="instrument"];
+  ChatUI -> RecallApp [label="aggregation"];
+  MemoryPanel -> RecallApp [label="aggregation"];
+  MemoryBrowser -> RecallApp [label="aggregation"];
+  Database -> Memory [label="aggregation"];
+  Database -> Message [label="aggregation"];
+  Database -> Thread [label="aggregation"];
+  Database -> UsageEvents [label="aggregation"];
+  Database -> VectorIndex [label="aggregation"];
+  Memory -> Embedding [label="aggregation"];
+}

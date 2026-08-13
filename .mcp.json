@@ -1,0 +1,24 @@
+{
+  "$comment": [
+    "infra_v2 SD3 / P15: Managed MCP Server —— 只读分析通道。",
+    "连接串用的是 mcp_readonly_role.sql 里建的 recall_analyst 角色：",
+    "该角色只被 GRANT SELECT 到 10 个 v_* 视图，对 memories / messages /",
+    "memory_usage_events / audit_log 等基表以及 memory_chain() 均无权限",
+    "(已用 SET ROLE 实测拒绝)。因此即使 MCP 客户端被提示注入，也读不到",
+    "原始记忆内容与审计流,只能看到聚合视图。",
+    "凭据不入库：MCP_DATABASE_URL 由环境变量注入。"
+  ],
+  "mcpServers": {
+    "recall-analytics": {
+      "command": "uvx",
+      "args": [
+        "--from", "mcp-server-postgres==0.6.2",
+        "mcp-server-postgres",
+        "--read-only"
+      ],
+      "env": {
+        "DATABASE_URI": "${MCP_DATABASE_URL}"
+      }
+    }
+  }
+}

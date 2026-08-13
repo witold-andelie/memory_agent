@@ -1,0 +1,61 @@
+:root {
+  --bg: #0f172a; --panel: #1e293b; --line: #334155;
+  --text: #e2e8f0; --dim: #94a3b8; --green: #22c55e;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.6 "PingFang SC", system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 24px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 18px; color: var(--green); }
+header .sub { font-size: 12px; color: var(--dim); font-weight: normal; margin-left: 8px; }
+nav { display: flex; gap: 8px; }
+.tab { background: none; border: 1px solid var(--line); color: var(--dim); padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+.tab.active { border-color: var(--green); color: var(--green); }
+.view { flex: 1; display: flex; min-height: 0; padding: 16px; gap: 16px; overflow: auto; }
+.hidden { display: none; }
+.dim { color: var(--dim); font-size: 12px; }
+button { cursor: pointer; }
+
+/* chat */
+#threads { width: 200px; display: flex; flex-direction: column; gap: 8px; }
+#new-thread { background: var(--green); color: #0f172a; border: 0; padding: 8px; border-radius: 6px; font-weight: 600; }
+#thread-list { list-style: none; padding: 0; overflow-y: auto; }
+#thread-list li { padding: 8px 10px; border-radius: 6px; cursor: pointer; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#thread-list li.active, #thread-list li:hover { background: var(--panel); color: var(--text); }
+#chat-area { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border-radius: 10px; padding: 12px; }
+#messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px; }
+.bubble { max-width: 80%; padding: 8px 12px; border-radius: 10px; background: #263349; }
+.bubble.user { align-self: flex-end; background: #14532d; }
+.bubble .role { font-size: 11px; color: var(--dim); margin-bottom: 2px; }
+#composer { display: flex; gap: 8px; margin-top: 10px; }
+#input { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: none; font: inherit; }
+#send { background: var(--green); color: #0f172a; border: 0; border-radius: 8px; padding: 0 18px; font-weight: 600; }
+#send:disabled { opacity: 0.5; }
+
+/* memory panel */
+#memory-panel { width: 300px; background: var(--panel); border-radius: 10px; padding: 12px; overflow-y: auto; }
+#memory-panel h2 { font-size: 14px; margin-bottom: 8px; }
+.panel-section h3 { font-size: 12px; color: var(--dim); margin: 12px 0 6px; }
+#hits, #writes { list-style: none; padding: 0; }
+#hits li, #writes li { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 6px; font-size: 13px; }
+.kind { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+.k-preference { background: #431407; color: #fdba74; }
+.k-fact { background: #1e3a8a; color: #bfdbfe; }
+.k-task_state { background: #2e1065; color: #e9d5ff; }
+
+/* memory browser */
+#view-memory { flex-direction: column; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.toolbar select, .toolbar input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.toolbar button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 14px; }
+#memory-table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }
+#memory-table th, #memory-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+#memory-table th { color: var(--dim); font-weight: 600; }
+.ops button { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 4px; padding: 2px 8px; margin-right: 4px; }
+
+/* analytics */
+#view-analytics { display: block; }
+#analytics-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; width: 100%; }
+.card { background: var(--panel); border-radius: 10px; padding: 16px; }
+.card.wide { grid-column: 1 / -1; }
+.card h3 { font-size: 13px; color: var(--dim); margin-bottom: 8px; }
+.card .big { font-size: 32px; color: var(--green); font-weight: 700; }

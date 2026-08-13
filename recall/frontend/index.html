@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recall — Persistent Memory Agent</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Recall <span class="sub">Persistent-memory agent on CockroachDB + AWS</span></h1>
+  <nav>
+    <button class="tab active" data-view="chat">Chat</button>
+    <button class="tab" data-view="memory">Memory Browser</button>
+    <button class="tab" data-view="analytics">Analytics</button>
+  </nav>
+</header>
+
+<main id="view-chat" class="view">
+  <aside id="threads">
+    <button id="new-thread">+ New chat</button>
+    <ul id="thread-list"></ul>
+  </aside>
+  <section id="chat-area">
+    <div id="messages"></div>
+    <form id="composer">
+      <textarea id="input" rows="2" placeholder="Type a message — Enter to send, Shift+Enter for a new line"></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </section>
+  <aside id="memory-panel">
+    <h2>Memory Panel <span id="retrieval-latency" class="dim"></span></h2>
+    <div class="panel-section">
+      <h3>Retrieved this turn</h3>
+      <ul id="hits" class="empty-hint"></ul>
+    </div>
+    <div class="panel-section">
+      <h3>Newly written</h3>
+      <ul id="writes" class="empty-hint"></ul>
+    </div>
+  </aside>
+</main>
+
+<main id="view-memory" class="view hidden">
+  <div class="toolbar">
+    <select id="mem-status"><option value="active">active</option><option value="superseded">superseded</option><option value="archived">archived</option></select>
+    <select id="mem-kind"><option value="">all kinds</option><option value="preference">preference</option><option value="fact">fact</option><option value="task_state">task_state</option></select>
+    <input id="mem-q" placeholder="Filter by keyword…">
+    <button id="mem-refresh">Refresh</button>
+  </div>
+  <table id="memory-table">
+    <thead><tr><th>Kind</th><th>Content</th><th>Status</th><th>Version</th><th>Hits</th><th>Source message</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</main>
+
+<main id="view-analytics" class="view hidden">
+  <div id="analytics-cards"></div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
